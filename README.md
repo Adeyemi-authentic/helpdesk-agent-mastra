@@ -53,7 +53,7 @@ npm run eval
 `render.yaml` is a Render Blueprint: build `npm ci && npm run build`, start `npm start`.
 Set `ANTHROPIC_API_KEY` and `VOYAGE_API_KEY` in the Render dashboard. The server serves:
 
-- `/` – a single-file chat page (`src/mastra/server/chat-page.ts`)
+- `/` and `/try` – a single-file chat page (`src/mastra/server/chat-page.ts`); under `npm run dev` it is only at `/try`, so Studio keeps `/`
 - `POST /chat` – `{ message, threadId }` → `{ text }`, 500-char cap
 - `/api/*` – the standard Mastra agent API
 

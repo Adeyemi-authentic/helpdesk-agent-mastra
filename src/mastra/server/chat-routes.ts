@@ -3,11 +3,13 @@ import { CHAT_HTML } from './chat-page';
 
 const MAX_CHARS = 500;
 
+// The page is always at /try. It also takes / in production; under `mastra dev`, / stays Mastra Studio.
+const pagePaths = process.env.MASTRA_DEV === 'true' ? ['/try'] : ['/', '/try'];
+
 export const chatRoutes = [
-  registerApiRoute('/', {
-    method: 'GET',
-    handler: async (c) => c.html(CHAT_HTML),
-  }),
+  ...pagePaths.map((path) =>
+    registerApiRoute(path, { method: 'GET', handler: async (c) => c.html(CHAT_HTML) }),
+  ),
   registerApiRoute('/chat', {
     method: 'POST',
     handler: async (c) => {
