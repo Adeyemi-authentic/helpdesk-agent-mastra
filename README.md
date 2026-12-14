@@ -4,7 +4,7 @@ A TypeScript rebuild of my [Helpdesk RAG](https://helpdesk-rag.onrender.com) (or
 It answers IT questions only from the company knowledge base, cites a verbatim quote for every claim,
 refuses when the docs don't cover the question, and remembers the conversation.
 
-**Try it:** _live link coming soon_ (a plain chat page; no Mastra Studio needed)
+**Try it:** https://helpdesk-agent-mastra.onrender.com (a plain chat page, no Mastra Studio needed; the free instance can take ~50 s to wake)
 
 ## How it works
 
