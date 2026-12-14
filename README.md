@@ -1,58 +1,62 @@
-# helpdesk-agent-mastra
+# Helpdesk Agent (Mastra)
 
-Welcome to your new [Mastra](https://mastra.ai) project! We're excited to see what you build.
+A TypeScript rebuild of my [Helpdesk RAG](https://helpdesk-rag.onrender.com) (originally Python + FastAPI) as a **Mastra agent**.
+It answers IT questions only from the company knowledge base, cites a verbatim quote for every claim,
+refuses when the docs don't cover the question, and remembers the conversation.
 
-This starter provides you with a general-purpose Mastra agent that can research current information, manage multi-step tasks, work with local files, run approved shell commands, and create recurring schedules.
+**Try it:** _live link coming soon_ (a plain chat page; no Mastra Studio needed)
 
-## Features
+## How it works
 
-- A local `workspace/` for files and command execution (created under `src/mastra/public/workspace/` when running `mastra dev`)
-- Approval gates for file changes, deletions, and shell commands
-- Conversation memory, generated thread titles, and task tracking
-- Built-in web search and direct web page fetching
-- Recurring schedules that persist across restarts
-- Local libSQL storage and DuckDB observability, with optional Turso storage
-- A bundled Mastra skill that helps coding agents use current Mastra APIs
-
-## Get started
-
-Set your `ANTHROPIC_API_KEY` in `.env` or in your environment, then run:
-
-```shell
-npm run dev
+```
+user ─▶ helpdesk-agent (Claude Haiku 5.5, memory: last 10 messages)
+          │  tool call
+          ▼
+        search-helpdesk-docs
+          ├─ BM25 keyword ranking ─┐
+          ├─ Voyage dense ranking ─┴─▶ Reciprocal Rank Fusion ─▶ Voyage rerank (top 5)
+          └─ confidence gate: top rerank score < 0.55 ─▶ return no passages ─▶ agent refuses
+          ▼
+        answer with [n] markers + "Sources:" lines:  [n] file.txt: "exact quote"
 ```
 
-Open [http://localhost:4111](http://localhost:4111) in your browser to access [Mastra Studio](https://mastra.ai/docs/studio/overview).
+- **Retrieval is bundled into the server.** `npm run ingest` chunks and embeds the docs once into
+  `src/mastra/rag/corpus.generated.ts`, so the deployed agent needs no vector database.
+- **Defence in depth:** the gate gives the model nothing to answer from when retrieval is weak,
+  the instructions forbid general knowledge, and the citation scorer proves the quotes are real.
 
-Select **Agent** in Mastra Studio and try one of these prompts:
+## Evals (`npm run eval`)
 
-- `Get the weather forecast for Austin this weekend.`
-- `Create a landing page for a Japanese sakura festival.`
-- `Check the SPCX stock price now, then check it every minute.`
+Same labelled set as the Python version, run with Mastra `runEvals`:
 
-The agent asks for approval before it changes files or runs commands. When it creates a schedule, it returns an ID that you can use to pause the schedule.
+| Check | What it measures |
+|---|---|
+| `correct-behaviour` | 6 answerable questions must contain a known gold fact; 5 out-of-scope questions must be refused |
+| `citation-accuracy` | every quoted span must be a genuine substring of the cited file |
+| gates | the search tool was called; no tool errors |
+| multi-turn | "I tried that and it still drops. what's next?" must be answered using memory of turn 1 |
 
-## Workspace safety
+Results are written to `results/eval-YYYY-MM-DD.json`.
 
-The local filesystem tools stay inside the `workspace/` directory, which resolves relative to the server's working directory (`src/mastra/public/workspace/` during `mastra dev`). Shell commands start in that directory, but `LocalSandbox` does not provide operating-system isolation by default. Review command approvals carefully, and do not expose this template through an unauthenticated public server.
+## Run it
 
-## Storage
+```bash
+cp .env.example .env      # add ANTHROPIC_API_KEY and VOYAGE_API_KEY
+npm install
+npm run ingest            # build the search index
+npm run dev               # Mastra Studio at http://localhost:4111
+npm run eval
+```
 
-The default `file:./mastra.db` database stores agent memory, tasks, and schedules locally. To use Turso, set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in `.env`.
+## Deploy (Render)
 
-Recurring schedules continue to use model tokens until you pause them. Ask the agent to pause a schedule with the ID returned by `start_schedule`.
+`render.yaml` is a Render Blueprint: build `npm ci && npm run build`, start `npm start`.
+Set `ANTHROPIC_API_KEY` and `VOYAGE_API_KEY` in the Render dashboard. The server serves:
 
-## Making it yours
+- `/` – a single-file chat page (`src/mastra/server/chat-page.ts`)
+- `POST /chat` – `{ message, threadId }` → `{ text }`, 500-char cap
+- `/api/*` – the standard Mastra agent API
 
-- Edit `src/mastra/agents/agent.ts` to change the model, instructions, memory, workspace, or approval policy.
-- Edit `src/mastra/tools/` to customize scheduling.
-- Edit `src/mastra/index.ts` to change storage and observability.
-- Add files or reusable skills under `src/mastra/public/workspace/` for the agent to use during `mastra dev`.
-
-## Learn more
-
-To learn more about Mastra, visit our [documentation](https://mastra.ai/docs/). If you're new to AI agents, check out our [YouTube videos](https://youtube.com/@mastra-ai). You can also join our [Discord](https://discord.gg/mastra-ai) community to get help and share your projects.
-
-## Deploy to the Mastra platform
-
-The [Mastra platform](https://projects.mastra.ai) provides two products for deploying and managing AI applications built with the Mastra framework. Learn more in the [Mastra platform documentation](https://mastra.ai/docs/mastra-platform/overview).
+Every POST is rate-limited per IP (`RATE_LIMIT_PER_HOUR`, default 30) so a public link can't drain the keys.
+Conversation memory uses a local LibSQL file, which resets on each redeploy; set `TURSO_DATABASE_URL`
+and `TURSO_AUTH_TOKEN` to keep it.

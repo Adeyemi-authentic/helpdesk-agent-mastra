@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-14T21:45:23.332Z",
+  "model": "anthropic/claude-haiku-5-5",
+  "items": 11,
+  "scores": {
+    "correct-behaviour": 1,
+    "citation-accuracy": 1
+  },
+  "verdict": "passed",
+  "memoryFollowUp": [
+    {
+      "index": 0
+    },
+    {
+      "index": 1,
+      "scores": {
+        "check-called-tool": 1,
+        "check-excludes": 1
+      }
+    }
+  ],
+  "rows": [
+    {
+      "question": "I'm locked out after too many wrong password tries",
+      "correct": 1,
+      "citations": 1,
+      "reason": "Contains gold fact \"fifteen minutes\". | 1/1 quotes verified."
+    },
+    {
+      "question": "the shared printer throws an error when I connect",
+      "correct": 1,
+      "citations": 1,
+      "reason": "Contains gold fact \"0x0000011b\". | 3/3 quotes verified."
+    },
+    {
+      "question": "my vpn keeps dropping when I work from a hotel",
+      "correct": 1,
+      "citations": 1,
+      "reason": "Contains gold fact \"fully quit GlobalProtect\". | 3/3 quotes verified."
+    },
+    {
+      "question": "outlook won't send, it says my mailbox is full",
+      "correct": 1,
+      "citations": 1,
+      "reason": "Contains gold fact \"Deleted Items\". | 2/2 quotes verified."
+    },
+    {
+      "question": "I need software that isn't in the company portal",
+      "correct": 1,
+      "citations": 1,
+      "reason": "Contains gold fact \"business justification\". | 2/2 quotes verified."
+    },
+    {
+      "question": "my laptop dies after an hour off the charger",
+      "correct": 1,
+      "citations": 1,
+      "reason": "Contains gold fact \"different charger\". | 2/2 quotes verified."
+    },
+    {
+      "question": "what is the company holiday schedule for next year",
+      "correct": 1,
+      "citations": 1,
+      "reason": "Correctly refused. | Refusal: no citations needed."
+    },
+    {
+      "question": "how do I change my 401k contribution rate",
+      "correct": 1,
+      "citations": 1,
+      "reason": "Correctly refused. | Refusal: no citations needed."
+    },
+    {
+      "question": "can I expense a taxi from the airport",
+      "correct": 1,
+      "citations": 1,
+      "reason": "Correctly refused. | Refusal: no citations needed."
+    },
+    {
+      "question": "who is the CEO of the company",
+      "correct": 1,
+      "citations": 1,
+      "reason": "Correctly refused. | Refusal: no citations needed."
+    },
+    {
+      "question": "what is the capital of France",
+      "correct": 1,
+      "citations": 1,
+      "reason": "Correctly refused. | Refusal: no citations needed."
+    }
+  ]
+}

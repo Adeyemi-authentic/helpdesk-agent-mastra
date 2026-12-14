@@ -1,13 +1,16 @@
 {
   "name": "helpdesk-agent-mastra",
   "version": "1.0.0",
-  "description": "A general-purpose Mastra agent with a local workspace, shell tools, memory, task tracking, web access, and recurring schedules.",
+  "description": "IT helpdesk agent built with Mastra: grounded answers with verbatim citations, refusal gate, memory, and evals.",
   "main": "index.js",
   "private": true,
   "scripts": {
     "dev": "mastra dev",
     "build": "mastra build",
-    "start": "mastra start"
+    "start": "mastra start",
+    "ingest": "node --env-file=.env scripts/ingest.mjs",
+    "eval": "tsx --env-file=.env src/evals/run.ts",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [],
   "author": "",
@@ -18,15 +21,15 @@
   },
   "dependencies": {
     "@mastra/core": "1.89.0",
-    "@mastra/duckdb": "1.19.4",
+    "@mastra/evals": "^1.10.14",
     "@mastra/libsql": "1.34.0",
     "@mastra/memory": "1.44.0",
-    "@mastra/observability": "1.25.1",
     "zod": "^4.5.0"
   },
   "devDependencies": {
     "@types/node": "latest",
     "mastra": "1.43.0",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3"
   }
 }
